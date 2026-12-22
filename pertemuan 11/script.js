@@ -26,7 +26,7 @@ contactForms.forEach((contactForm) => {
   const ambilInput = (nama) => contactForm.elements.namedItem(nama);
 
   contactForm.addEventListener("submit", (event) => {
-    // Mencegah pengiriman otomatis sebelum seluruh validasi selesai.
+    // Mencegah formulir dikirim sebelum seluruh validasi selesai.
     event.preventDefault();
 
     const namaInput = ambilInput("nama");
@@ -35,9 +35,11 @@ contactForms.forEach((contactForm) => {
     const tanggalInput = ambilInput("tanggal");
     const prodiInput = ambilInput("prodi");
     const pesanInput = ambilInput("pesan");
+
     const jenisPesan = contactForm.querySelector(
       'input[name="jenis_pesan"]:checked',
     );
+
     const topikDipilih = contactForm.querySelectorAll(
       'input[name="minat[]"]:checked',
     );
@@ -67,6 +69,7 @@ contactForms.forEach((contactForm) => {
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     if (!emailPattern.test(email)) {
       tampilkanKesalahan("Masukkan alamat email yang valid.");
       return;
@@ -108,7 +111,6 @@ contactForms.forEach((contactForm) => {
     }
 
     // Mengirim formulir setelah seluruh validasi JavaScript berhasil.
-    // HTMLFormElement.submit() tidak memicu event submit kembali.
     contactForm.submit();
   });
 
