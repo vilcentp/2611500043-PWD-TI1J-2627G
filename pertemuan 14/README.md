@@ -1,23 +1,22 @@
-# P14 — CRUD Update II: Validasi dan Penyimpanan Perubahan Data
+# P14 — Edit dan Simpan Perubahan Data
 
-**Nama:** Vilcent  
-**NIM:** 2611500043  
-**Program Studi:** Teknik Informatika  
-**Mata Kuliah:** Pemrograman Web Dasar  
-**Tahun Akademik:** 2026/2027 Gasal
+## Identitas
+
+- Nama: Vilcent
+- NIM: 2611500043
+- Program Studi: Teknik Informatika
+- Mata Kuliah: Pemrograman Web Dasar
+- Tahun Akademik: 2026/2027 Gasal
 
 ## Deskripsi
 
-Proyek Pertemuan 14 melanjutkan Pertemuan 13. Perubahan pada formulir **Edit** sekarang divalidasi dan disimpan dengan operasi `UPDATE`.
+Proyek ini melanjutkan pekerjaan dari Pertemuan 13. Pada Pertemuan 14, data kontak dapat diedit. Data yang dikirim dari formulir diperiksa terlebih dahulu, kemudian perubahan disimpan ke database menggunakan perintah `UPDATE`.
 
 ## Teknologi
 
-- PHP
+- PHP dan MySQLi
 - MySQL
-- MySQLi
-- HTML
-- CSS
-- JavaScript
+- HTML, CSS, dan JavaScript
 - Laragon
 - phpMyAdmin
 
@@ -39,12 +38,10 @@ pertemuan-14/
     └── foto-profil.jpeg
 ```
 
-## Basis Data
+## Database
 
-**Nama database:** `db_pwd_2611500043`  
-**Nama tabel:** `tbl_kontak_2611500043`
-
-Tabel kontak memiliki kolom berikut:
+- Nama database: `db_pwd_2611500043`
+- Nama tabel: `tbl_kontak_2611500043`
 
 | Kolom | Tipe data |
 |---|---|
@@ -58,9 +55,7 @@ Tabel kontak memiliki kolom berikut:
 | prodi | VARCHAR(2) |
 | pesan | VARCHAR(300) |
 
-## Konfigurasi Koneksi
-
-Berkas `koneksi.php` menghubungkan PHP ke database. Pastikan nama database sesuai:
+Pengaturan koneksi pada `koneksi.php`:
 
 ```php
 $host = "localhost";
@@ -69,38 +64,21 @@ $password = "";
 $database = "db_pwd_2611500043";
 ```
 
-## Kueri READ
+## Alur Data
 
-Data kontak diambil dari tabel menggunakan kueri:
+Data kontak ditampilkan dengan perintah:
 
 ```sql
 SELECT * FROM tbl_kontak_2611500043;
 ```
 
-Hasil kueri diproses dengan `mysqli_query()` dan `mysqli_fetch_assoc()`, kemudian ditampilkan di `index.php`.
-
-## Operasi CREATE
-
-```sql
-INSERT INTO tbl_kontak_2611500043
-(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?);
-```
-
-Alur: formulir `POST` → validasi → `INSERT` (prepared statement) → redirect (PRG) → flash message → `READ`.
-
-- Jika berhasil, muncul pesan sukses dan formulir dikosongkan.
-- Jika gagal, muncul pesan kesalahan dan isian sebelumnya dipertahankan.
-
-## Pemilihan Data untuk Edit
+Saat tombol **Edit** dipilih, data dicari menggunakan ID:
 
 ```sql
 SELECT * FROM tbl_kontak_2611500043 WHERE id = ?;
 ```
 
-Alur: daftar kontak → **Edit** → `edit.php?id=...` → validasi ID → `SELECT` (prepared statement) → prefill formulir.
-
-## Penyimpanan Perubahan (UPDATE)
+Setelah formulir edit dikirim, aplikasi memeriksa ID dan isi data. Jika valid, perubahan disimpan menggunakan prepared statement:
 
 ```sql
 UPDATE tbl_kontak_2611500043
@@ -109,18 +87,22 @@ SET nama = ?, email = ?, semester = ?, tanggal = ?,
 WHERE id = ?;
 ```
 
-Alur: formulir edit → `POST` → validasi ID dan data → `UPDATE` (prepared statement) → redirect (PRG) → flash message → `READ`.
+Proses tambah data menggunakan perintah:
 
-- Jika berhasil, kembali ke `index.php` dengan pesan sukses.
-- Jika gagal, kembali ke formulir edit dengan pesan kesalahan dan isian sebelumnya dipertahankan.
-- Jika ID tidak valid atau data tidak ada, kembali ke `index.php` dengan pesan kesalahan.
+```sql
+INSERT INTO tbl_kontak_2611500043
+(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+```
+
+Setelah data diproses, aplikasi melakukan redirect dan menampilkan pesan berhasil atau gagal. Jika validasi formulir edit gagal, nilai yang sudah dimasukkan tetap ditampilkan.
 
 ## Cara Menjalankan
 
-1. Jalankan Laragon dan klik **Start All**.
+1. Buka Laragon, lalu klik **Start All**.
 2. Pastikan Apache dan MySQL berjalan.
 3. Pastikan database `db_pwd_2611500043` dan tabel `tbl_kontak_2611500043` tersedia di phpMyAdmin.
-4. Buka aplikasi melalui alamat:
+4. Buka alamat berikut di browser:
 
    `http://localhost/pwd/2611500043-PWD-TI1J-2627G/pertemuan-14/`
 
@@ -128,13 +110,11 @@ Alur: formulir edit → `POST` → validasi ID dan data → `UPDATE` (prepared s
 
 | No. | Pengujian | Hasil |
 |---:|---|---|
-| 1 | Ubah data dengan isian valid; data di daftar berubah | Belum diuji |
-| 2 | Simpan tanpa mengubah data; muncul pesan sukses | Belum diuji |
-| 3 | Isian tidak valid (JavaScript nonaktif); pesan muncul dan isian dipertahankan | Belum diuji |
-| 4 | ID pada POST diubah (kosong, 0, huruf, tidak ada) | Belum diuji |
-| 5 | Muat ulang halaman setelah simpan; formulir tidak terkirim ulang | Belum diuji |
-| 6 | CREATE dan prefill formulir edit masih berfungsi | Belum diuji |
+| 1 | Mengedit data dengan isian valid dan memeriksa perubahan pada daftar | Belum diuji |
+| 2 | Menyimpan data tanpa mengubah isinya | Belum diuji |
+| 3 | Mengirim isian tidak valid saat JavaScript dimatikan | Belum diuji |
+| 4 | Menguji ID kosong, `0`, berisi huruf, atau tidak ditemukan | Belum diuji |
+| 5 | Memuat ulang halaman setelah data disimpan | Belum diuji |
+| 6 | Memeriksa proses tambah data dan pengisian formulir edit | Belum diuji |
 
-## Catatan
-
-Nama database dan tabel pada berkas PHP harus sama dengan nama database dan tabel yang tersedia di phpMyAdmin.
+Catatan hasil pengujian diperbarui setelah setiap pengujian benar-benar dilakukan.
