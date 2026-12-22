@@ -1,6 +1,6 @@
-# P15 — Hapus Data dan Integrasi CRUD
+# P15 — Menghapus Data dan Menyelesaikan CRUD
 
-## Identitas
+## Identitas Mahasiswa
 
 - Nama: Vilcent
 - NIM: 2611500043
@@ -8,19 +8,19 @@
 - Mata Kuliah: Pemrograman Web Dasar
 - Tahun Akademik: 2026/2027 Gasal
 
-## Deskripsi
+## Gambaran Proyek
 
-Proyek ini melanjutkan pekerjaan dari Pertemuan 14. Pada Pertemuan 15, data kontak dapat dihapus. Fitur edit dari Pertemuan 14 tetap tersedia. Data yang dikirim dari formulir diperiksa terlebih dahulu, kemudian perubahan disimpan ke database menggunakan perintah `UPDATE`.
+Proyek P15 meneruskan aplikasi dari Pertemuan 14. Di pertemuan ini ditambahkan fitur untuk menghapus data kontak. Fitur tambah, tampil, dan edit tetap tersedia sehingga proses CRUD dapat digunakan dalam satu aplikasi.
 
-## Teknologi
+## Tools dan Bahasa
 
-- PHP dan MySQLi
-- MySQL
-- HTML, CSS, dan JavaScript
+- PHP
+- MySQL dan MySQLi
+- HTML, CSS, JavaScript
 - Laragon
 - phpMyAdmin
 
-## Struktur Berkas
+## Susunan Berkas
 
 ```text
 pertemuan-15/
@@ -39,10 +39,10 @@ pertemuan-15/
     └── foto-profil.jpeg
 ```
 
-## Database
+## Database yang Digunakan
 
-- Nama database: `db_pwd_2611500043`
-- Nama tabel: `tbl_kontak_2611500043`
+- Database: `db_pwd_2611500043`
+- Tabel: `tbl_kontak_2611500043`
 
 | Kolom | Tipe data |
 |---|---|
@@ -56,7 +56,7 @@ pertemuan-15/
 | prodi | VARCHAR(2) |
 | pesan | VARCHAR(300) |
 
-Pengaturan koneksi pada `koneksi.php`:
+Isi bagian konfigurasi database di `koneksi.php`:
 
 ```php
 $host = "localhost";
@@ -65,21 +65,31 @@ $password = "";
 $database = "db_pwd_2611500043";
 ```
 
-## Alur Data
+## Proses CRUD
 
-Data kontak ditampilkan dengan perintah:
+### Create — Menambah data
+
+```sql
+INSERT INTO tbl_kontak_2611500043
+(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+```
+
+### Read — Menampilkan data
 
 ```sql
 SELECT * FROM tbl_kontak_2611500043;
 ```
 
-Saat tombol **Edit** dipilih, data dicari menggunakan ID:
+### Update — Mengubah data
+
+Data yang dipilih dicari berdasarkan ID:
 
 ```sql
 SELECT * FROM tbl_kontak_2611500043 WHERE id = ?;
 ```
 
-Setelah formulir edit dikirim, aplikasi memeriksa ID dan isi data. Jika valid, perubahan disimpan menggunakan prepared statement:
+Jika ID dan isian formulir valid, data diperbarui dengan prepared statement:
 
 ```sql
 UPDATE tbl_kontak_2611500043
@@ -88,45 +98,34 @@ SET nama = ?, email = ?, semester = ?, tanggal = ?,
 WHERE id = ?;
 ```
 
-Proses tambah data menggunakan perintah:
+### Delete — Menghapus data
 
-```sql
-INSERT INTO tbl_kontak_2611500043
-(nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?);
-```
-
-Setelah data diproses, aplikasi melakukan redirect dan menampilkan pesan berhasil atau gagal. Jika validasi formulir edit gagal, nilai yang sudah dimasukkan tetap ditampilkan.
-
-## Hapus Data (DELETE)
-
-Setiap data kontak memiliki tombol **Delete**. Setelah pengguna menyetujui konfirmasi, ID dikirim dengan metode `POST` ke `hapus.php`, divalidasi, lalu dihapus menggunakan prepared statement:
+Penghapusan dilakukan dari tombol **Delete** pada daftar kontak. Setelah konfirmasi, ID dikirim melalui `POST` ke `hapus.php`, diperiksa di server, lalu digunakan pada prepared statement:
 
 ```sql
 DELETE FROM tbl_kontak_2611500043 WHERE id = ?;
 ```
 
-Setelah diproses, aplikasi melakukan redirect ke daftar kontak dan menampilkan pesan berhasil atau gagal. Dengan ini operasi Create, Read, Update, dan Delete sudah terintegrasi.
+Jika proses selesai, aplikasi kembali ke daftar kontak dan menampilkan pesan hasilnya. Akses langsung ke `hapus.php` melalui `GET` ditolak.
 
-## Cara Menjalankan
+## Menjalankan Aplikasi
 
-1. Buka Laragon, lalu klik **Start All**.
-2. Pastikan Apache dan MySQL berjalan.
-3. Pastikan database `db_pwd_2611500043` dan tabel `tbl_kontak_2611500043` tersedia di phpMyAdmin.
-4. Buka alamat berikut di browser:
+1. Buka Laragon dan tekan **Start All**.
+2. Pastikan Apache serta MySQL sudah berjalan.
+3. Cek bahwa database `db_pwd_2611500043` dan tabel `tbl_kontak_2611500043` tersedia di phpMyAdmin.
+4. Buka aplikasi di browser:
 
    `http://localhost/pwd/2611500043-PWD-TI1J-2627G/pertemuan-15/`
 
-## Pengujian
+## Catatan Pengujian
 
-| No. | Pengujian | Hasil |
+| No. | Skenario | Hasil |
 |---:|---|---|
-| 1 | Klik Delete lalu Batal; data tetap ada | Belum diuji |
-| 2 | Klik Delete lalu OK; data hilang dan muncul pesan sukses | Belum diuji |
-| 3 | Muat ulang halaman setelah hapus; permintaan tidak terkirim ulang | Belum diuji |
-| 4 | Membuka `hapus.php` langsung di browser (GET) ditolak | Belum diuji |
-| 5 | ID pada POST kosong, `0`, huruf, atau tidak ditemukan | Belum diuji |
-| 6 | Siklus lengkap: tambah, tampil, edit, hapus | Belum diuji |
+| 1 | Pilih **Delete**, lalu batalkan konfirmasi | Belum diuji |
+| 2 | Pilih **Delete**, lalu setujui konfirmasi | Belum diuji |
+| 3 | Muat ulang halaman setelah penghapusan | Belum diuji |
+| 4 | Buka `hapus.php` langsung melalui browser dengan metode GET | Belum diuji |
+| 5 | Uji ID kosong, `0`, teks, dan ID yang tidak ditemukan | Belum diuji |
+| 6 | Coba alur tambah, tampil, edit, lalu hapus data | Belum diuji |
 
-
-Catatan hasil pengujian diperbarui setelah setiap pengujian benar-benar dilakukan.
+Hasil pada kolom pengujian diisi setelah skenario benar-benar dicoba.
